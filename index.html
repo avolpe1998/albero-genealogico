@@ -316,7 +316,15 @@ const centro = () => { const r = wrap.getBoundingClientRect(); return [r.width /
 document.getElementById('zp').addEventListener('click', () => { anima(); zoom(1.6, ...centro()); });
 document.getElementById('zm').addEventListener('click', () => { anima(); zoom(1 / 1.6, ...centro()); });
 document.getElementById('zt').addEventListener('click', () => { anima(); adatta(); });
-addEventListener('resize', () => { if(document.body.classList.contains('va')){ const r = wrap.getBoundingClientRect(); smin = Math.min(r.width / pz.offsetWidth, r.height / pz.offsetHeight); if(S < smin) S = smin; applica(); } });
+// Se lo schermo cambia misura (telefono girato, barra del browser che sparisce) l'albero resta tutto visibile
+// finché non è stato ingrandito; altrimenti resta dov'è.
+new ResizeObserver(() => {
+  if(!document.body.classList.contains('va') || !pronta) return;
+  const r = wrap.getBoundingClientRect(), tutto = Math.abs(S - smin) < 1e-6;
+  if(!r.width || !r.height) return;
+  smin = Math.min(r.width / pz.offsetWidth, r.height / pz.offsetHeight);
+  if(tutto || S < smin) adatta(); else applica();
+}).observe(wrap);
 
 // Ogni schermata aperta è un passo nella cronologia: il tasto «indietro» torna a quella precedente
 // invece di uscire dalla pagina. Indirizzi: niente = albero, #p<numero> = una persona, #elenco = elenco.
